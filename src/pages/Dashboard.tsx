@@ -87,6 +87,7 @@ import PlanActionCorrectif from './PlanActionCorrectif'
 import UserManagement from './UserManagement'
 import DirectionManagement from './DirectionManagement'
 import AbsenceManagement from './AbsenceManagement'
+import Formations from './Formations'
 import DashboardPowerBI from './DashboardPowerBI'
 
 /**
@@ -164,6 +165,7 @@ type Tab =
   | 'reporting-validation'
   | 'plan-controle'
   | 'plan-action-correctif'
+  | 'formations'
   | 'user-management'
   | 'config-directions'      // Groupe Configuration → Directions (référentiel)
   | 'config-absences'        // Groupe Configuration → Gestion des absences
@@ -185,6 +187,7 @@ const TAB_TITLES: Record<Tab, string> = {
   'reporting-validation': 'Validation reportings',
   'plan-controle': 'Plan de Contrôle',
   'plan-action-correctif': "Plan d'Action Correctif",
+  'formations': 'Formations',
   'user-management': 'Gestion des utilisateurs',
   'config-directions': 'Directions',
   'config-absences': 'Gestion des absences',
@@ -286,6 +289,7 @@ export default function Dashboard({ userName, userRole, userEmail, realUserRole,
         ],
       },
       { type: 'leaf', key: 'reporting-agent', label: 'Reporting par Agent', icon: 'user' },
+      { type: 'leaf', key: 'formations', label: 'Formations', icon: 'edit' },
     ]
     // Onglets conditionnels selon rôle
     //
@@ -614,6 +618,9 @@ export default function Dashboard({ userName, userRole, userEmail, realUserRole,
             <AnomalyBulletins userRole={userRole} userEmail={userEmail} />
           )}
           {activeTab === 'reporting-agent' && <ReportingAgent />}
+          {activeTab === 'formations' && (
+            <Formations userName={userName} userEmail={userEmail} />
+          )}
           {activeTab === 'reporting-saisie' && (
             <ControllerReporting
               userName={userName}

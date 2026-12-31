@@ -1312,17 +1312,35 @@ export default function Anomalies({ userName, userEmail, userRole }: AnomaliesPr
       // Cela permet de conserver l'URL saisie à la déclaration ET d'y
       // ajouter la nouvelle preuve de résolution sans écraser l'historique.
       if (resolutionAttachment) {
+        let attachmentUrl: string | undefined
         try {
-          const attachmentUrl = await uploadAttachment(String(resolutionItem.ID), resolutionAttachment)
-          if (attachmentUrl) {
-            const concatenated = appendUrl(resolutionItem.urlPieceJointe, attachmentUrl)
-            await DCPO_LISTE_ANORMALIEService.update(String(resolutionItem.ID), {
-              urlPieceJointe: concatenated,
-            })
-          }
+          attachmentUrl = await uploadAttachment(String(resolutionItem.ID), resolutionAttachment)
         } catch (err) {
           console.error('Erreur upload pièce jointe résolution:', err)
-          setResolutionError('Statut enregistré mais l\'upload de la pièce jointe a échoué.')
+          const detail = err instanceof Error ? err.message : String(err)
+          setResolutionError(`Statut enregistré, mais le flux d'upload a échoué : ${detail.slice(0, 350)}`)
+          await fetchItems()
+          return
+        }
+
+        if (!attachmentUrl) {
+          setResolutionError('Statut enregistré, mais le flux n’a retourné aucune URL de pièce jointe. Vérifiez sa réponse Power Automate.')
+          await fetchItems()
+          return
+        }
+
+        try {
+          const concatenated = appendUrl(resolutionItem.urlPieceJointe, attachmentUrl)
+          const attachmentUpdate = await DCPO_LISTE_ANORMALIEService.update(String(resolutionItem.ID), {
+            urlPieceJointe: concatenated,
+          })
+          if (!attachmentUpdate.success) {
+            throw new Error(attachmentUpdate.error || 'SharePoint a refusé la mise à jour du lien.')
+          }
+        } catch (err) {
+          console.error('Erreur enregistrement URL pièce jointe résolution:', err)
+          const detail = err instanceof Error ? err.message : String(err)
+          setResolutionError(`Fichier probablement uploadé, mais son lien n’a pas été enregistré dans SharePoint : ${detail.slice(0, 350)}`)
           await fetchItems()
           return
         }
@@ -1596,7 +1614,15 @@ export default function Anomalies({ userName, userEmail, userRole }: AnomaliesPr
       const errorText = await response.text()
       throw new Error(`Echec upload piece jointe (${response.status}): ${errorText}`)
     }
-    const data: UploadResponse = await response.json()
+    let data: UploadResponse
+    try {
+      data = await response.json()
+    } catch {
+      throw new Error(`Power Automate a répondu HTTP ${response.status}, mais sans réponse JSON exploitable.`)
+    }
+    if (data.success === false) {
+      throw new Error(data.message || 'Power Automate a signalé un échec sans détail.')
+    }
     return data.attachmentUrl
   }
 

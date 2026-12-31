@@ -43,7 +43,7 @@
  *       • Plans d'Action Correctif (par PAC assigné)
  *     Chaque section affiche un tableau Critère / Prévu / Réalisé / Écart,
  *     une ligne TAUX DE CONFORMITE (totaux) et un score % en haut.
- *   - Score global = moyenne pondérée des scores de section
+ *   - Score global = moyenne arithmétique des trois scores de section
  *
  * DONNÉES CHARGÉES AU MONTAGE
  * ---------------------------
@@ -69,7 +69,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { DCPO_LISTE_ANORMALIEService } from '../generated/services/DCPO_LISTE_ANORMALIEService'
 import { loadAgences, loadReseaux } from '../lib/spReferenceRows'
-import { getAllPages } from '../lib/sharePointPaging'
+import { getAllChunkedByMonth } from '../lib/sharePointPaging'
 import type { DCPO_LISTE_ANORMALIERead } from '../generated/models/DCPO_LISTE_ANORMALIEModel'
 import type { DCPO_LISTE_AGENCESRead } from '../generated/models/DCPO_LISTE_AGENCESModel'
 import type { DCPO_LISTE_RESEAUXRead } from '../generated/models/DCPO_LISTE_RESEAUXModel'
@@ -402,7 +402,12 @@ export default function ReportingAgent() {
         // contrôles, PAC, évaluations). Tout pour rendre le bulletin agent
         // complet sans appels supplémentaires lors de l'impression.
         const [anomRows, agencesRows, reseauxRows, controlesRes, pacsRes, evalsRes] = await Promise.all([
-          getAllPages<DCPO_LISTE_ANORMALIERead>(DCPO_LISTE_ANORMALIEService),
+          getAllChunkedByMonth<DCPO_LISTE_ANORMALIERead>(DCPO_LISTE_ANORMALIEService, {
+            from: '2000-01-01',
+            to: new Date().toISOString().slice(0, 10),
+            dateColumn: 'Created',
+            orderBy: ['Created desc'],
+          }),
           loadAgences(),
           loadReseaux(),
           listControles(),
@@ -671,7 +676,7 @@ export default function ReportingAgent() {
    *   2. Plans de contrôle (1 ligne par contrôle dont l'agent est responsable)
    *   3. PAC (1 ligne par PAC dont l'agent est responsable de mise en œuvre)
    *
-   * Score global = moyenne pondérée des scores de section (poids = totalPrevu).
+   * Score global = moyenne arithmétique des trois scores intermédiaires.
    */
   const bulletinSections = useMemo(() => {
     if (!selectedStats) return null
@@ -679,9 +684,10 @@ export default function ReportingAgent() {
     const controlesSection = buildControlesSection(selectedStats.email, allControles, evaluationCounts)
     const pacsSection = buildPACsSection(selectedStats.email, allPacs)
 
-    const totalPrevu = anomaliesSection.totalPrevu + controlesSection.totalPrevu + pacsSection.totalPrevu
-    const totalRealise = anomaliesSection.totalRealise + controlesSection.totalRealise + pacsSection.totalRealise
-    const scoreGlobal = computeSectionScore(totalPrevu, totalRealise)
+    const sections = [anomaliesSection, controlesSection, pacsSection]
+    const totalPrevu = sections.reduce((sum, section) => sum + section.totalPrevu, 0)
+    const totalRealise = sections.reduce((sum, section) => sum + section.totalRealise, 0)
+    const scoreGlobal = sections.reduce((sum, section) => sum + section.score, 0) / sections.length
 
     return { anomaliesSection, controlesSection, pacsSection, totalPrevu, totalRealise, scoreGlobal }
   }, [selectedStats, detailFilteredAnomalies, allControles, evaluationCounts, allPacs])
@@ -1191,16 +1197,24 @@ export default function ReportingAgent() {
                   <BulletinSectionTable key={section.titre} section={section} />
                 ))}
 
-                {/* Score global = ratio Réalisé / Prévu sur l'ensemble des
-                    sections (capé à 100). C'est le "TAUX DE CONFORMITE
-                    GLOBAL" du contrôleur. */}
+                {/* Le score global est la moyenne simple des trois scores de section. */}
                 <h2 className="agent-print-section-title">SCORE GLOBAL</h2>
                 <table className="agent-print-table agent-print-summary">
                   <tbody>
                     <tr><th>Total prévu</th><td>{bulletinSections.totalPrevu}</td></tr>
                     <tr><th>Total réalisé</th><td>{bulletinSections.totalRealise}</td></tr>
                     <tr><th>Écart</th><td>{bulletinSections.totalRealise - bulletinSections.totalPrevu}</td></tr>
-                    <tr><th>Score</th><td><strong>{bulletinSections.scoreGlobal}%</strong></td></tr>
+                    <tr>
+                      <th>Score</th>
+                      <td>
+                        <strong>
+                          {(Math.floor(bulletinSections.scoreGlobal * 100) / 100).toLocaleString('fr-FR', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })}%
+                        </strong>
+                      </td>
+                    </tr>
                   </tbody>
                 </table>
               </>

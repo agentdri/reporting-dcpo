@@ -1,0 +1,201 @@
+.formations-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.formations-header {
+  align-items: flex-start;
+}
+
+.formations-header h2 {
+  margin: 0;
+}
+
+.formations-header p,
+.formations-section-heading p,
+.formations-field-heading p {
+  margin: 4px 0 0;
+  color: var(--rdcpo-text-muted);
+  font-size: 13px;
+}
+
+.formations-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 9px;
+  border-radius: 4px;
+  background: var(--rdcpo-soft-green);
+  color: var(--rdcpo-green);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.formations-section,
+.formations-history {
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--rdcpo-border);
+  border-radius: 8px;
+  background: var(--rdcpo-surface);
+  box-shadow: var(--rdcpo-shadow-sm);
+}
+
+.formations-section-heading,
+.formations-field-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.formations-section-heading h3 {
+  margin: 0;
+  color: var(--rdcpo-text-strong);
+  font-size: 16px;
+}
+
+.formations-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.formations-form .form-field {
+  min-width: 0;
+  margin: 0;
+}
+
+.formations-date-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.formations-title-field {
+  max-width: 780px;
+}
+
+.formations-beneficiaries {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.formations-field-heading {
+  align-items: center;
+}
+
+.formations-field-heading label,
+.formations-attachment-field label {
+  display: block;
+  color: var(--rdcpo-text-strong);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.formations-beneficiary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 780px;
+}
+
+.formations-beneficiary-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 8px;
+}
+
+.formations-remove-beneficiary {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--rdcpo-border);
+  border-radius: 4px;
+  background: var(--rdcpo-surface);
+  color: var(--rdcpo-text-muted);
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.formations-remove-beneficiary:hover:not(:disabled) {
+  border-color: var(--rdcpo-red);
+  color: var(--rdcpo-red);
+}
+
+.formations-attachment-field input[type='file'] {
+  display: block;
+  width: min(100%, 560px);
+  margin-top: 7px;
+}
+
+.formations-file-name {
+  display: block;
+  margin-top: 6px;
+  color: var(--rdcpo-text-secondary);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.formations-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.formations-error {
+  padding: 10px 12px;
+  border: 1px solid #f2c2c7;
+  border-radius: 4px;
+  background: var(--rdcpo-soft-red);
+  color: var(--rdcpo-red-deep);
+  font-size: 13px;
+}
+
+.formations-empty {
+  padding: 24px 4px 8px;
+  color: var(--rdcpo-text-muted);
+  font-size: 13px;
+}
+
+.formations-table td {
+  vertical-align: top;
+}
+
+.formations-table a {
+  color: var(--rdcpo-red);
+  overflow-wrap: anywhere;
+}
+
+.formations-beneficiary-names {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 150px;
+}
+
+@media (max-width: 720px) {
+  .formations-section,
+  .formations-history {
+    padding: 15px 13px;
+  }
+
+  .formations-date-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .formations-header {
+    flex-direction: column;
+  }
+
+  .formations-table {
+    min-width: 760px;
+  }
+}

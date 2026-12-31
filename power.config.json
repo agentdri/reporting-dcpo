@@ -32,7 +32,8 @@
         "dcpo_evaluation_plan_controle",
         "dcpo_liste_direction",
         "dcpo_evaluation_plan_action_correctif",
-        "dcpo_liste_absences"
+        "dcpo_liste_absences",
+        "dcpo_liste_formations"
       ],
       "dataSets": {
         "https%253A%252F%252Fafrilandfirstbankcmr.sharepoint.com%252Fsites%252Fwork": {
@@ -69,6 +70,9 @@
             },
             "dcpo_liste_absences": {
               "tableName": "3a0884fc-42a1-42bf-acae-7dd0ab328f53"
+            },
+            "dcpo_liste_formations": {
+              "tableName": "77e01c1f-1f21-400d-8605-eb39eea602b2"
             }
           }
         }
